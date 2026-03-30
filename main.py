@@ -1,15 +1,30 @@
 import discord
 from discord.ext import commands
 
+# Configuración de intents
 intents = discord.Intents.default()
 intents.message_content = True
 
-bot = commands.Bot(command_prefix='$', intents=intents)
+# Inicialización del bot
+bot = commands.Bot(command_prefix="$", intents=intents)
 
-@bot.event 
+# Datos
+RECICLABLES = {
+    "papel", "carton", "vidrio", "plastico", "metal",
+    "aluminio", "botellas", "latas", "lata", "periodicos", "botella"
+}
+
+NO_RECICLABLES = {
+    "comida", "electronicos", "ropa", "muebles",
+    "medicamentos", "pilas", "pila", "baterias", "bateria"
+}
+
+# Eventos
+@bot.event
 async def on_ready():
-    print(f"El bot esta listo y conectado como {bot.user}")
+    print(f"Bot conectado como {bot.user}")
 
+# Comandos
 @bot.command()
 async def ping(ctx):
     await ctx.send("Pong!")
@@ -20,20 +35,20 @@ async def pong(ctx):
 
 @bot.command()
 async def hola(ctx):
-    await ctx.send("Hola! ¿Como estas?")
+    await ctx.send("Hola! ¿Cómo estás?")
 
 @bot.command()
-async def objeto_reciclable(ctx, item: str):
-    reciclables = ["Papel", "Carton", "Vidrio", "Plastico", "Metal", "Aluminio", "Botellas", "Latas", "Lata", "Periodicos", "Botella"]
-    no_reciclables = ["Comida", "Electronicos", "Ropa", "Muebles", "Medicamentos", "Pilas", "Pila", "Baterias", "Bateria"]
+async def objeto_reciclable(ctx, *, item: str):
+    item = item.lower()
 
-    item = item.capitalize()
-
-    if item in reciclables:
-        await ctx.send(f"{item} es reciclable.")
-    elif item in no_reciclables:
-        await ctx.send(f"{item} no es reciclable")
+    if item in RECICLABLES:
+        mensaje = f"{item.capitalize()} es reciclable."
+    elif item in NO_RECICLABLES:
+        mensaje = f"{item.capitalize()} no es reciclable."
     else:
-        await ctx.send("No tengo informacion sobre ese item")
+        mensaje = "No tengo información sobre ese ítem."
 
-bot.run("Token")
+    await ctx.send(mensaje)
+
+# Ejecutar bot
+bot.run("TOKEN")
